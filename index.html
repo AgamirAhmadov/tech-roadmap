@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Technology Careers Explorer</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    :root {
+      --bg-primary: #0a0a0f;
+      --bg-secondary: #12121a;
+      --bg-tertiary: #1a1a24;
+      --text-primary: #e8eaf0;
+      --text-secondary: #8b8fa3;
+      --border-color: rgba(255, 255, 255, 0.08);
+      --accent-cyan: #00d4ff;
+      --accent-orange: #ff9500;
+      --glow-cyan: rgba(0, 212, 255, 0.3);
+    }
+    
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow: hidden;
+    }
+    
+    /* Header */
+    .header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 60px;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(10, 10, 15, 0.9);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-color);
+      z-index: 100;
+    }
+    
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    
+    .logo-icon {
+      width: 40px;
+      height: 40px;
+      border: 2px solid var(--accent-cyan);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 212, 255, 0.1);
+    }
+    
+    .logo-icon svg {
+      width: 20px;
+      height: 20px;
+      color: var(--accent-cyan);
+    }
+    
+    .logo-text {
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .logo-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: 0.5px;
+    }
+    
+    .logo-subtitle {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--accent-cyan);
+      letter-spacing: 1px;
+    }
+    
+    .zoom-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-secondary);
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+    
+    .zoom-btn {
+      width: 28px;
+      height: 28px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+    
+    .zoom-btn:hover {
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+    }
+    
+    .zoom-level {
+      font-size: 13px;
+      color: var(--text-secondary);
+      min-width: 45px;
+      text-align: center;
+    }
+    
+    /* Main container */
+    .main-container {
+      position: fixed;
+      top: 60px;
+      left: 0;
+      right: 0;
+      bottom: 50px;
+      display: flex;
+    }
+    
+    /* Canvas area */
+    .canvas-area {
+      flex: 1;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    
+    #wrap {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    #canvas {
+      display: block;
+    }
+    
+    /* Helper text */
+    .helper-text {
+      position: absolute;
+      bottom: 80px;
+      left: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    
+    .intro-section {
+      position: absolute;
+      top: 80px;
+      left: 24px;
+      max-width: 320px;
+      z-index: 10;
+    }
+    
+    .intro-title {
+      font-size: 24px;
+      font-weight: 600;
+      color: var(--accent-cyan);
+      margin-bottom: 8px;
+      line-height: 1.4;
+    }
+    
+    .intro-desc {
+      font-size: 18px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      margin-bottom: 16px;
+    }
+    
+    .intro-subtitle {
+      font-size: 24px;
+      font-weight: 600;
+      color: var(--accent-cyan);
+      margin-bottom: 6px;
+    }
+    
+    .intro-subdesc {
+      font-size: 18px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+    
+    .helper-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    
+    .helper-icon {
+      width: 20px;
+      height: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent-cyan);
+    }
+    
+    /* Roles panel */
+    .roles-panel {
+      position: absolute;
+      right: 0;
+      top: 0;
+      bottom: 0;
+      width: 320px;
+      background: var(--bg-secondary);
+      border-left: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: translateX(100%);
+      opacity: 0;
+      visibility: hidden;
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease, visibility 0.3s;
+      z-index: 100;
+      box-shadow: -10px 0 30px rgba(0, 0, 0, 0.5);
+    }
+    
+    .roles-panel.visible {
+      transform: translateX(0);
+      opacity: 1;
+      visibility: visible;
+    }
+    
+    .panel-header {
+      padding: 20px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+    
+    .panel-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--accent-cyan);
+    }
+    
+    .panel-count {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+    
+    .panel-close {
+      width: 28px;
+      height: 28px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .panel-close:hover {
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+    }
+    
+    .roles-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px 0;
+    }
+    
+    .role-item {
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: background 0.2s;
+      border-left: 3px solid transparent;
+    }
+    
+    .role-item:hover {
+      background: var(--bg-tertiary);
+    }
+    
+    .role-item.active {
+      background: var(--bg-tertiary);
+      border-left-color: var(--accent-orange);
+    }
+    
+    .role-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-orange);
+      flex-shrink: 0;
+    }
+    
+    .role-info {
+      flex: 1;
+      min-width: 0;
+    }
+    
+    .role-name {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-primary);
+      margin-bottom: 2px;
+    }
+    
+    .role-desc {
+      font-size: 12px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    
+    .role-arrow {
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+    
+    /* Role detail modal */
+    .role-modal {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -45%);
+      width: 420px;
+      max-height: 80vh;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      z-index: 200;
+      overflow-y: auto;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      visibility: hidden;
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease, visibility 0.3s;
+    }
+    
+    .role-modal.visible {
+      transform: translate(-50%, -50%);
+      opacity: 1;
+      visibility: visible;
+    }
+    
+    .modal-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    
+    .modal-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-orange));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    
+    .modal-icon svg {
+      width: 24px;
+      height: 24px;
+      color: white;
+    }
+    
+    .modal-title-wrap {
+      flex: 1;
+    }
+    
+    .modal-title {
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+    
+    .modal-category {
+      font-size: 13px;
+      color: var(--accent-cyan);
+    }
+    
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border: none;
+      background: var(--bg-tertiary);
+      color: var(--text-secondary);
+      cursor: pointer;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .modal-close:hover {
+      color: var(--text-primary);
+    }
+    
+    .modal-section {
+      margin-bottom: 20px;
+    }
+    
+    .modal-section:last-child {
+      margin-bottom: 0;
+    }
+    
+    .section-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent-cyan);
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    .section-text {
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--text-secondary);
+    }
+    
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    
+    .tag {
+      padding: 6px 12px;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      font-size: 12px;
+      color: var(--text-primary);
+    }
+    
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      z-index: 199;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s ease, visibility 0.3s;
+    }
+    
+    .modal-overlay.visible {
+      opacity: 1;
+      visibility: visible;
+    }
+    
+    /* Footer */
+    .footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      background: rgba(10, 10, 15, 0.9);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border-color);
+    }
+    
+    .footer-line {
+      width: 120px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent-orange), transparent);
+    }
+    
+    .footer-text {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+    
+    .footer-name {
+      color: var(--accent-orange);
+      font-weight: 600;
+    }
+    
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-color);
+      border-radius: 3px;
+    }
+    
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div class="logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="4" y="4" width="16" height="16" rx="2"/>
+          <path d="M9 9h6M9 12h6M9 15h4"/>
+        </svg>
+      </div>
+      <div class="logo-text">
+        <span class="logo-title">TECHNOLOGY</span>
+        <span class="logo-subtitle">CAREERS EXPLORER</span>
+      </div>
+    </div>
+    <div class="zoom-controls">
+      <button class="zoom-btn" id="zoomOut">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"/>
+          <path d="m21 21-4.35-4.35M8 11h6"/>
+        </svg>
+      </button>
+      <span class="zoom-level" id="zoomLevel">100%</span>
+      <button class="zoom-btn" id="zoomIn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"/>
+          <path d="m21 21-4.35-4.35M11 8v6M8 11h6"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+  
+  <!-- Main container -->
+  <div class="main-container">
+    <div class="canvas-area">
+      <div id="wrap">
+        <canvas id="canvas"></canvas>
+      </div>
+      <div class="intro-section">
+        <div class="intro-title">IT is only one part of technology</div>
+        <div class="intro-desc">Explore 130+ technology and cybersecurity career roles in one interactive roadmap.</div>
+        <div class="intro-subtitle">Find your profession.</div>
+        <div class="intro-subdesc">Discover the field, skills, and career path that matches your interests and future goals.</div>
+      </div>
+      <div class="helper-text">
+        <div class="helper-item">
+          <span class="helper-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+              <polyline points="22,4 12,14.01 9,11.01"/>
+            </svg>
+          </span>
+          Click any category to view roles
+        </div>
+        <div class="helper-item">
+          <span class="helper-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14,2 14,8 20,8"/>
+              <line x1="16" y1="13" x2="8" y2="13"/>
+              <line x1="16" y1="17" x2="8" y2="17"/>
+            </svg>
+          </span>
+          Any suggestions, feel free to contact us by email: aghamirahmadov@gmail.com        
+        </div>
+      </div>
+    </div>
+    
+    <!-- Roles panel -->
+    <aside class="roles-panel" id="rolesPanel">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title" id="panelTitle">Category</div>
+          <div class="panel-count" id="panelCount">0 roles</div>
+        </div>
+        <button class="panel-close" id="panelClose">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <div class="roles-list" id="rolesList"></div>
+    </aside>
+  </div>
+  
+  <!-- Modal overlay -->
+  <div class="modal-overlay" id="modalOverlay"></div>
+  
+  <!-- Role detail modal -->
+  <div class="role-modal" id="roleModal">
+    <div class="modal-header">
+      <div class="modal-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+          <path d="M2 17l10 5 10-5"/>
+          <path d="M2 12l10 5 10-5"/>
+        </svg>
+      </div>
+      <div class="modal-title-wrap">
+        <div class="modal-title" id="modalTitle">Role Name</div>
+        <div class="modal-category" id="modalCategory">Category</div>
+      </div>
+      <button class="modal-close" id="modalClose">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"/>
+          <line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+    <div id="modalContent"></div>
+  </div>
+  
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-line"></div>
+    <span class="footer-text">Created by <span class="footer-name">Aghamir Ahmadov</span></span>
+    <div class="footer-line"></div>
+  </footer>
+
+<script>
+// Career data
+const fields = [
+  { label: "Information\nTechnology", color: "#10b981", dark: "#10b981", roles: ["Help Desk Technician", "IT Manager", "Systems Analyst", "IT Director", "Systems Engineer", "IT Project Manager", "Database Administrator", "Systems Administrator", "Business Analyst", "Desktop Support Specialist", "IT Auditor"] },
+  { label: "Computer\nScience", color: "#3b82f6", dark: "#60a5fa", roles: ["Algorithm Engineer", "Computational Scientist", "Research Scientist", "Computer Scientist", "Compiler Engineer", "Quantum Computing Researcher", "AI Ethics Researcher", "Theoretical Computer Scientist", "Bioinformatics Scientist", "Computational Biologist", "Data Structures Specialist", "Distributed Systems Engineer"] },
+  { label: "Computer\nEngineering", color: "#8b5cf6", dark: "#a78bfa", roles: ["Electronics Engineer", "Firmware Engineer", "Microprocessor Engineer", "FPGA Engineer", "Computer Hardware Engineer", "ASIC Design Engineer", "Chip Design Engineer", "Computer Architect", "Digital Twin Engineer"] },
+  { label: "Information\nSecurity", color: "#f59e0b", dark: "#fbbf24", roles: ["InfoSec Analyst", "InfoSec Officer", "Security Administrator", "Security Auditor", "IT Auditor", "Risk Analyst", "Compliance Analyst", "GRC Specialist", "IAM Specialist", "Data Protection Specialist", "Privacy Analyst", "Data Governance Analyst", "CISO"] },
+  { label: "Cybersecurity", color: "#ef4444", dark: "#f87171", roles: ["SOC Analyst", "Penetration Tester", "Security Engineer", "Threat Hunter", "Incident Response Analyst", "Malware Analyst", "Vulnerability Analyst", "Red Team Operator", "Blue Team Analyst", "Security Consultant", "Security Researcher", "Security Operations Analyst", "Threat Intelligence Analyst", "Application Security Engineer", "Security Architect", "Digital Forensics Analyst", "CISO"] },
+  { label: "Cybersecurity\nEngineering", color: "#ec4899", dark: "#f472b6", roles: ["Security Engineer", "Cloud Security Engineer", "Network Security Engineer", "DevSecOps Engineer", "Security Automation Engineer", "IAM Engineer", "SIEM Engineer", "Detection Engineer", "Endpoint Engineer", "Zero Trust Engineer", "AppSec Engineer"] },
+  { label: "Networking", color: "#14b8a6", dark: "#2dd4bf", roles: ["Network Administrator", "Network Architect", "Network Security Engineer", "Wireless Network Engineer", "Routing & Switching Engineer", "Telecom Engineer", "VoIP Engineer", "NOC Analyst", "SDN Engineer"] },
+  { label: "Artificial\nIntelligence", color: "#6366f1", dark: "#818cf8", roles: ["AI Engineer", "Machine Learning Engineer", "NLP Engineer", "Computer Vision Engineer", "Deep Learning Engineer", "Robotics AI Engineer", "Generative AI Engineer", "MLOps Engineer", "AI Researcher", "Research Scientist", "AI Ethics Researcher"] },
+  { label: "Software\nEngineering", color: "#22c55e", dark: "#4ade80", roles: ["Software Developer", "Full Stack Developer", "Frontend Developer", "Backend Developer", "Mobile App Developer", "Web Developer", "Game Developer", "Software Architect", "Test Automation Engineer", "DevOps Engineer", "Release Engineer", "Technical Lead", "Engineering Manager"] },
+  { label: "Data & Cloud\nComputing", color: "#06b6d4", dark: "#22d3ee", roles: ["Cloud Engineer", "Cloud Architect", "Data Engineer", "Data Scientist", "Data Analyst", "Database Administrator", "Big Data Engineer", "BI Analyst", "Platform Engineer", "Site Reliability Engineer", "Infrastructure Engineer", "Solutions Architect"] },
+  { label: "HCI & Design", color: "#f97316", dark: "#fb923c", roles: ["UX Designer", "UI Designer", "Product Designer", "Interaction Designer", "UX Researcher", "UX Writer", "Design System Designer", "Accessibility Specialist"] },
+  { label: "Emerging\nTech", color: "#a855f7", dark: "#c084fc", roles: ["Blockchain Developer", "IoT Engineer", "AR/VR Developer", "Quantum Computing Researcher", "Robotics Engineer", "Edge Computing Engineer", "Digital Twin Engineer"] },
+  { label: "Tech\nManagement", color: "#eab308", dark: "#facc15", roles: ["IT Manager", "IT Director", "Engineering Manager", "Product Manager", "Scrum Master", "Technical Program Manager", "CTO", "VP of Engineering", "Technical Lead"] }
+];
+
+const roleDetails = {
+  // Information Technology
+  "Help Desk Technician": { desc: "Help Desk Technician provides first-line technical support to end-users, troubleshooting hardware, software, and network issues while maintaining excellent customer service.", skills: ["Technical Support", "Troubleshooting", "Customer Service", "Documentation"], tools: ["ServiceNow", "Zendesk", "Remote Desktop", "Active Directory"], certs: ["CompTIA A+", "CompTIA ITF+", "HDI Desktop Support", "Microsoft 365 Certified"] },
+  "IT Manager": { desc: "IT Manager oversees the information technology department, managing teams, budgets, and technology strategy to align IT initiatives with business objectives.", skills: ["Leadership", "Project Management", "Strategic Planning", "Budgeting"], tools: ["Jira", "ServiceNow", "Microsoft Project", "Power BI"], certs: ["PMP", "ITIL 4 Foundation", "CISM", "CGEIT"] },
+  "Systems Analyst": { desc: "Systems Analyst evaluates and improves computer systems by analyzing user requirements, designing solutions, and ensuring systems meet organizational needs.", skills: ["Requirements Analysis", "System Design", "SQL", "Business Analysis"], tools: ["Visio", "Lucidchart", "SQL Server", "JIRA"], certs: ["CBAP", "PMI-PBA", "CompTIA A+", "TOGAF"] },
+  "IT Director": { desc: "IT Director provides executive leadership for all technology functions, developing IT strategy, managing large teams, and ensuring technology investments deliver business value.", skills: ["Executive Leadership", "Strategic Planning", "Vendor Management", "Governance"], tools: ["ServiceNow", "SAP", "Tableau", "Enterprise Architecture Tools"], certs: ["CGEIT", "CISM", "PMP", "ITIL Master"] },
+  "Systems Engineer": { desc: "Systems Engineer designs, implements, and maintains complex IT infrastructure including servers, networks, and enterprise applications.", skills: ["Infrastructure Design", "Automation", "Networking", "Virtualization"], tools: ["VMware", "PowerShell", "Ansible", "Linux/Windows Server"], certs: ["Microsoft Azure Administrator", "VMware VCP", "RHCSA", "CompTIA Server+"] },
+  "IT Project Manager": { desc: "IT Project Manager leads technology projects from inception to completion, managing scope, timelines, budgets, and cross-functional teams.", skills: ["Project Planning", "Risk Management", "Stakeholder Communication", "Agile/Waterfall"], tools: ["Microsoft Project", "Jira", "Asana", "Monday.com"], certs: ["PMP", "CAPM", "CSM", "PRINCE2"] },
+  "Database Administrator": { desc: "Database Administrator manages and maintains database systems, ensuring data integrity, security, performance optimization, and disaster recovery.", skills: ["SQL", "Database Design", "Performance Tuning", "Backup/Recovery"], tools: ["Oracle", "SQL Server", "PostgreSQL", "MySQL"], certs: ["Oracle DBA", "Microsoft Azure Database Administrator", "PostgreSQL Certified", "MySQL DBA"] },
+  "Systems Administrator": { desc: "Systems Administrator maintains and supports IT infrastructure including servers, operating systems, and network services to ensure system reliability.", skills: ["Server Management", "Scripting", "Networking", "Security"], tools: ["Active Directory", "VMware", "Linux", "PowerShell"], certs: ["RHCSA", "CompTIA Server+", "Microsoft MCSA", "VCP-DCV"] },
+  "Business Analyst": { desc: "Business Analyst bridges business needs and technology solutions by gathering requirements, analyzing processes, and recommending improvements.", skills: ["Requirements Gathering", "Process Modeling", "Data Analysis", "Stakeholder Management"], tools: ["Visio", "JIRA", "Confluence", "Power BI"], certs: ["CBAP", "PMI-PBA", "ECBA", "Six Sigma Green Belt"] },
+  "Desktop Support Specialist": { desc: "Desktop Support Specialist provides hands-on technical support for end-user computing devices, software installations, and peripheral equipment.", skills: ["Hardware Repair", "Software Installation", "Troubleshooting", "User Training"], tools: ["SCCM", "Intune", "Ghost", "Remote Support Tools"], certs: ["CompTIA A+", "Microsoft 365 Certified", "Apple ACMT", "Dell Certified Technician"] },
+
+  // Computer Science
+  "Algorithm Engineer": { desc: "Algorithm Engineer designs and optimizes algorithms for complex computational problems, focusing on efficiency, scalability, and mathematical correctness.", skills: ["Algorithm Design", "Data Structures", "Mathematics", "Complexity Analysis"], tools: ["Python", "C++", "MATLAB", "LeetCode"], certs: ["Google Professional ML Engineer", "AWS ML Specialty", "Meta Certified"] },
+  "Computational Scientist": { desc: "Computational Scientist applies computational methods to solve complex scientific problems in physics, chemistry, biology, and engineering domains.", skills: ["Scientific Computing", "Numerical Methods", "Modeling", "HPC"], tools: ["MATLAB", "Python", "Fortran", "HPC Clusters"], certs: ["HPC Certification", "NVIDIA DLI", "Cloud HPC Certifications"] },
+  "Research Scientist": { desc: "Research Scientist conducts original research to advance the field of computer science, publishing papers and developing novel algorithms and systems.", skills: ["Research Methodology", "Academic Writing", "Statistics", "Innovation"], tools: ["LaTeX", "Python", "TensorFlow", "Research Libraries"], certs: ["Ph.D. in Computer Science", "Google Research Certifications", "IEEE Membership"] },
+  "Computer Scientist": { desc: "Computer Scientist studies the theoretical foundations of computation, develops new algorithms, and advances the state of computing technology.", skills: ["Theoretical CS", "Algorithm Analysis", "Programming Languages", "Mathematics"], tools: ["Proof Assistants", "Python", "Haskell", "Research Tools"], certs: ["Ph.D.", "ACM Certifications", "Research Publications"] },
+  "Compiler Engineer": { desc: "Compiler Engineer develops and maintains compilers, interpreters, and programming language tools that translate source code into executable programs.", skills: ["Compiler Design", "Language Theory", "Code Optimization", "Assembly"], tools: ["LLVM", "GCC", "Clang", "ANTLR"], certs: ["LLVM Developer Certification", "Language Design Credentials"] },
+  "Quantum Computing Researcher": { desc: "Quantum Computing Researcher explores quantum algorithms, quantum hardware, and quantum information theory to develop next-generation computing systems.", skills: ["Quantum Mechanics", "Linear Algebra", "Quantum Algorithms", "Physics"], tools: ["Qiskit", "Cirq", "Q#", "Quantum Simulators"], certs: ["IBM Quantum Developer", "Microsoft Azure Quantum", "Qiskit Certification"] },
+  "AI Ethics Researcher": { desc: "AI Ethics Researcher studies the ethical implications of artificial intelligence, developing frameworks for responsible AI development and deployment.", skills: ["Ethics", "Policy Analysis", "AI/ML Knowledge", "Technical Writing"], tools: ["AI Fairness Tools", "Python", "Research Platforms"], certs: ["AI Ethics Certification", "Philosophy Credentials", "IEEE AI Ethics"] },
+  "Theoretical Computer Scientist": { desc: "Theoretical Computer Scientist studies the mathematical foundations of computing, including complexity theory, cryptography, and computational models.", skills: ["Mathematical Proofs", "Complexity Theory", "Logic", "Abstract Thinking"], tools: ["Proof Assistants", "LaTeX", "Coq", "Mathematical Software"], certs: ["Ph.D. in TCS", "Academic Publications", "Research Credentials"] },
+  "Bioinformatics Scientist": { desc: "Bioinformatics Scientist applies computational methods to analyze biological data, including genomics, proteomics, and molecular biology research.", skills: ["Genomics", "Statistics", "Programming", "Biology"], tools: ["R/Bioconductor", "Python", "BLAST", "Galaxy"], certs: ["Bioinformatics Certification", "AWS Healthcare", "IBM Data Science for Healthcare"] },
+  "Computational Biologist": { desc: "Computational Biologist develops mathematical models and software tools to analyze biological systems and understand complex biological processes.", skills: ["Biological Modeling", "Statistics", "Machine Learning", "Biology"], tools: ["Python", "R", "MATLAB", "BioPython"], certs: ["Coursera Genomics Specialization", "NIH Data Science", "Bioinformatics Professional Certificate"] },
+  "Data Structures Specialist": { desc: "Data Structures Specialist designs and implements efficient data structures for optimal storage, retrieval, and manipulation of data in software systems.", skills: ["Data Structures", "Algorithm Design", "Memory Management", "Optimization"], tools: ["C++", "Java", "Python", "Profiling Tools"], certs: ["Google Interview Prep", "Meta Software Engineering", "Competitive Programming Awards"] },
+  "Distributed Systems Engineer": { desc: "Distributed Systems Engineer designs and builds scalable systems that operate across multiple machines, ensuring reliability, consistency, and fault tolerance.", skills: ["Distributed Computing", "System Design", "Consensus Algorithms", "Networking"], tools: ["Kubernetes", "Apache Kafka", "gRPC", "Cassandra"], certs: ["Google Cloud Professional Architect", "AWS Solutions Architect", "Apache Kafka Certification"] },
+
+  // Computer Engineering
+  "Electronics Engineer": { desc: "Electronics Engineer designs and develops electronic circuits, components, and systems for computing devices and embedded applications.", skills: ["Circuit Design", "PCB Layout", "Signal Processing", "Testing"], tools: ["Altium Designer", "SPICE", "Oscilloscopes", "Multimeters"], certs: ["PE License", "IPC Certification", "Altium Designer Certification"] },
+  "Firmware Engineer": { desc: "Firmware Engineer develops low-level software that controls hardware devices, bridging the gap between hardware and higher-level software systems.", skills: ["Embedded C/C++", "RTOS", "Hardware Interfaces", "Debugging"], tools: ["IAR", "Keil", "JTAG Debuggers", "Oscilloscopes"], certs: ["Embedded Systems Certification", "ARM Accredited Engineer", "RTOS Certification"] },
+  "Microprocessor Engineer": { desc: "Microprocessor Engineer designs and optimizes microprocessor architectures, including CPU cores, cache systems, and instruction pipelines.", skills: ["Computer Architecture", "Verilog/VHDL", "Performance Analysis", "Low-Level Programming"], tools: ["Cadence", "Synopsys", "ModelSim", "FPGA Boards"], certs: ["Intel Architecture Certification", "ARM Accredited Engineer", "IEEE Computer Society Membership"] },
+  "FPGA Engineer": { desc: "FPGA Engineer designs and implements digital circuits on field-programmable gate arrays for high-performance computing and specialized applications.", skills: ["VHDL/Verilog", "Digital Design", "Timing Analysis", "Synthesis"], tools: ["Xilinx Vivado", "Intel Quartus", "ModelSim", "ChipScope"], certs: ["Xilinx Certified", "Intel FPGA Certification", "UVM Certification"] },
+  "Computer Hardware Engineer": { desc: "Computer Hardware Engineer designs and develops computer hardware components including processors, memory systems, and circuit boards.", skills: ["Hardware Design", "Circuit Analysis", "Prototyping", "Testing"], tools: ["CAD Tools", "Logic Analyzers", "Soldering Equipment", "Test Benches"], certs: ["PE License", "IPC-A-610", "CompTIA A+"] },
+  "ASIC Design Engineer": { desc: "ASIC Design Engineer creates custom integrated circuits for specific applications, optimizing for performance, power, and area constraints.", skills: ["RTL Design", "Synthesis", "Timing Closure", "Verification"], tools: ["Synopsys Design Compiler", "Cadence Genus", "PrimeTime", "VCS"], certs: ["Synopsys Certified", "Cadence Certified", "IEEE Member"] },
+  "Chip Design Engineer": { desc: "Chip Design Engineer designs integrated circuits from concept to tape-out, working on architecture, logic design, and physical implementation.", skills: ["Digital Design", "Analog Design", "DFT", "Physical Design"], tools: ["Cadence Virtuoso", "Synopsys ICC", "Calibre", "HSPICE"], certs: ["Cadence Certified", "Synopsys Certified", "IEEE Solid-State Circuits"] },
+  "Computer Architect": { desc: "Computer Architect designs the overall structure of computer systems, including processor architecture, memory hierarchy, and system interconnects.", skills: ["System Architecture", "Performance Modeling", "ISA Design", "Memory Systems"], tools: ["Gem5", "SPEC Benchmarks", "Performance Counters", "Simulators"], certs: ["ACM/IEEE Professional Membership", "Advanced Architecture Certifications"] },
+  "Digital Twin Engineer": { desc: "Digital Twin Engineer creates virtual replicas of physical systems for simulation, monitoring, and predictive maintenance applications.", skills: ["3D Modeling", "IoT", "Simulation", "Data Analytics"], tools: ["Azure Digital Twins", "ANSYS", "Unity", "Siemens MindSphere"], certs: ["Azure IoT Certification", "Siemens Certified", "Digital Twin Consortium"] },
+
+  // Information Security
+  "InfoSec Analyst": { desc: "InfoSec Analyst monitors security events, analyzes threats, and implements controls to protect organizational information assets from cyber threats.", skills: ["Threat Analysis", "SIEM Management", "Incident Detection", "Security Monitoring"], tools: ["Splunk", "QRadar", "Elastic SIEM", "Wireshark"], certs: ["CompTIA Security+", "CEH", "GCIA", "CySA+"] },
+  "InfoSec Officer": { desc: "InfoSec Officer develops and enforces information security policies, standards, and procedures across the organization to ensure compliance and protection.", skills: ["Policy Development", "Risk Management", "Compliance", "Security Governance"], tools: ["GRC Platforms", "SIEM", "Microsoft 365 Security", "Nessus"], certs: ["CISSP", "CISM", "ISO 27001 Lead Auditor", "CRISC"] },
+  "Security Administrator": { desc: "Security Administrator manages and maintains security infrastructure including firewalls, IDS/IPS, and access control systems.", skills: ["Firewall Management", "Access Control", "Security Tools", "Incident Response"], tools: ["Palo Alto", "Cisco ASA", "CrowdStrike", "Active Directory"], certs: ["CompTIA Security+", "CCNA Security", "Palo Alto PCNSA", "CrowdStrike Certified"] },
+  "Security Auditor": { desc: "Security Auditor evaluates organizational security controls, conducts compliance assessments, and provides recommendations for security improvements.", skills: ["Audit Methodology", "Compliance Frameworks", "Risk Assessment", "Report Writing"], tools: ["Nessus", "Qualys", "Audit Tools", "GRC Platforms"], certs: ["CISA", "ISO 27001 Lead Auditor", "GSNA", "CIA"] },
+  "IT Auditor": { desc: "IT Auditor assesses IT systems and processes for compliance with regulations, policies, and best practices, identifying risks and control weaknesses.", skills: ["IT Controls", "Audit Planning", "Risk Assessment", "Regulatory Knowledge"], tools: ["ACL", "IDEA", "ServiceNow", "Audit Management Tools"], certs: ["CISA", "CIA", "CRISC", "CGEIT"] },
+  "Risk Analyst": { desc: "Risk Analyst identifies, assesses, and prioritizes information security risks, developing mitigation strategies and risk treatment plans.", skills: ["Risk Assessment", "Quantitative Analysis", "Framework Knowledge", "Communication"], tools: ["RiskLens", "FAIR Tools", "Excel", "GRC Platforms"], certs: ["CRISC", "FAIR Certification", "PMI-RMP", "ISO 31000"] },
+  "Compliance Analyst": { desc: "Compliance Analyst ensures organizational adherence to regulatory requirements, industry standards, and internal policies for information security.", skills: ["Regulatory Knowledge", "Policy Analysis", "Documentation", "Audit Support"], tools: ["GRC Platforms", "Compliance Tools", "Document Management", "Excel"], certs: ["CIPP", "CCEP", "ISO 27001 Foundation", "HITRUST Certified"] },
+  "GRC Specialist": { desc: "GRC Specialist manages governance, risk, and compliance programs, aligning security initiatives with business objectives and regulatory requirements.", skills: ["GRC Framework", "Policy Development", "Risk Management", "Stakeholder Management"], tools: ["RSA Archer", "ServiceNow GRC", "MetricStream", "OneTrust"], certs: ["CGEIT", "CRISC", "GRCP", "ISO 27001 Lead Implementer"] },
+  "IAM Specialist": { desc: "IAM Specialist designs and manages identity and access management systems, ensuring proper authentication, authorization, and access governance.", skills: ["Identity Management", "Access Control", "SSO/Federation", "Privileged Access"], tools: ["Okta", "Azure AD", "SailPoint", "CyberArk"], certs: ["Okta Certified", "Azure Identity Associate", "SailPoint Certified", "CIDPRO"] },
+  "Data Protection Specialist": { desc: "Data Protection Specialist implements controls to protect sensitive data, ensuring privacy compliance and preventing data breaches and unauthorized access.", skills: ["Data Classification", "Encryption", "DLP", "Privacy Regulations"], tools: ["Symantec DLP", "Microsoft Purview", "Varonis", "BigID"], certs: ["CIPP", "CIPM", "CDPSE", "OneTrust Certified"] },
+  "Privacy Analyst": { desc: "Privacy Analyst ensures compliance with privacy regulations, manages data subject requests, and develops privacy impact assessments.", skills: ["Privacy Law", "GDPR/CCPA", "Data Mapping", "Policy Development"], tools: ["OneTrust", "TrustArc", "BigID", "Privacy Tools"], certs: ["CIPP/E", "CIPP/US", "CIPM", "CIPT"] },
+  "Data Governance Analyst": { desc: "Data Governance Analyst establishes data quality standards, manages data catalogs, and ensures proper data handling across the organization.", skills: ["Data Quality", "Metadata Management", "Data Stewardship", "Policy Development"], tools: ["Collibra", "Informatica", "Alation", "Talend"], certs: ["CDMP", "DGSP", "Collibra Certified", "Informatica Certified"] },
+  "CISO": { desc: "Chief Information Security Officer provides executive leadership for the organization's security program, managing risk, strategy, and security operations.", skills: ["Executive Leadership", "Security Strategy", "Risk Management", "Board Communication"], tools: ["Security Dashboards", "GRC Platforms", "Risk Tools", "Executive Reporting"], certs: ["CISSP", "CISM", "CCISO", "CRISC"] },
+
+  // Cybersecurity
+  "SOC Analyst": { desc: "SOC Analyst monitors security operations 24/7, detects threats, investigates alerts, and coordinates incident response in the Security Operations Center.", skills: ["Threat Detection", "Log Analysis", "Incident Triage", "Security Monitoring"], tools: ["Splunk", "Sentinel", "CrowdStrike", "Chronicle"], certs: ["CompTIA CySA+", "GCIA", "BTL1", "SOC Analyst Certificate"] },
+  "Penetration Tester": { desc: "Penetration Tester performs authorized simulated attacks to identify security vulnerabilities in systems, networks, and applications.", skills: ["Ethical Hacking", "Vulnerability Assessment", "Exploit Development", "Report Writing"], tools: ["Kali Linux", "Burp Suite", "Metasploit", "Nmap"], certs: ["OSCP", "GPEN", "CEH", "PNPT"] },
+  "Security Engineer": { desc: "Security Engineer designs, implements, and maintains security systems and controls to protect organizational infrastructure and applications.", skills: ["Security Architecture", "Tool Implementation", "Automation", "Infrastructure Security"], tools: ["Firewalls", "SIEM", "IDS/IPS", "Security Automation"], certs: ["CISSP", "CompTIA Security+", "CCSP", "GSEC"] },
+  "Threat Hunter": { desc: "Threat Hunter proactively searches for hidden threats and adversaries that evade existing security controls using advanced analysis techniques.", skills: ["Threat Intelligence", "Hypothesis-driven Analysis", "Malware Analysis", "MITRE ATT&CK"], tools: ["EDR Tools", "YARA", "Threat Intel Platforms", "Custom Scripts"], certs: ["GCTI", "GCFA", "GREM", "Threat Hunting Certification"] },
+  "Incident Response Analyst": { desc: "Incident Response Analyst leads the investigation and remediation of security incidents, minimizing damage and preventing future occurrences.", skills: ["Incident Handling", "Forensics", "Malware Analysis", "Documentation"], tools: ["EnCase", "FTK", "Volatility", "SIEM"], certs: ["GCIH", "GCFA", "ECIH", "GIAC Certified Incident Handler"] },
+  "Malware Analyst": { desc: "Malware Analyst reverse engineers malicious software to understand its behavior, capabilities, and indicators of compromise for threat intelligence.", skills: ["Reverse Engineering", "Assembly Language", "Debugging", "Threat Intelligence"], tools: ["IDA Pro", "Ghidra", "x64dbg", "Cuckoo Sandbox"], certs: ["GREM", "GXPN", "eCMAP", "Malware Analysis Certification"] },
+  "Vulnerability Analyst": { desc: "Vulnerability Analyst identifies, classifies, and prioritizes security vulnerabilities, working with teams to ensure timely remediation.", skills: ["Vulnerability Assessment", "Risk Rating", "Remediation Tracking", "Tool Management"], tools: ["Nessus", "Qualys", "Rapid7", "Tenable"], certs: ["CompTIA PenTest+", "CEH", "GEVA", "Qualys Certified"] },
+  "Red Team Operator": { desc: "Red Team Operator simulates advanced persistent threats to test organizational defenses through realistic adversary emulation exercises.", skills: ["Advanced Exploitation", "Social Engineering", "Evasion Techniques", "Adversary Simulation"], tools: ["Cobalt Strike", "Metasploit", "Custom C2", "Phishing Tools"], certs: ["OSCP", "OSCE3", "CRTO", "GXPN"] },
+  "Blue Team Analyst": { desc: "Blue Team Analyst defends against cyber attacks by monitoring, detecting, and responding to security threats in real-time.", skills: ["Defense Operations", "Detection Engineering", "Incident Response", "Security Monitoring"], tools: ["SIEM", "EDR", "IDS/IPS", "Firewall"], certs: ["BTL1", "CySA+", "GCIA", "Blue Team Certification"] },
+  "Security Consultant": { desc: "Security Consultant advises organizations on security strategy, assessments, and improvements to strengthen their overall security posture.", skills: ["Security Assessment", "Advisory Skills", "Communication", "Technical Expertise"], tools: ["Assessment Tools", "GRC Platforms", "Reporting Tools", "Various Security Tools"], certs: ["CISSP", "CISA", "CEH", "OSCP"] },
+  "Security Researcher": { desc: "Security Researcher discovers new vulnerabilities, develops exploits, and contributes to advancing cybersecurity knowledge through original research.", skills: ["Vulnerability Research", "Exploit Development", "Programming", "Technical Writing"], tools: ["Fuzzers", "Debuggers", "Disassemblers", "Custom Tools"], certs: ["OSCP", "OSCE", "Research Publications", "CVE Credits"] },
+  "Security Operations Analyst": { desc: "Security Operations Analyst maintains daily security operations, manages security tools, and ensures continuous monitoring and protection.", skills: ["Security Operations", "Tool Administration", "Alert Management", "Process Improvement"], tools: ["SIEM", "SOAR", "Ticketing Systems", "Security Tools"], certs: ["CompTIA Security+", "CySA+", "GSOM", "Splunk Certified"] },
+  "Threat Intelligence Analyst": { desc: "Threat Intelligence Analyst collects, analyzes, and disseminates threat intelligence to support proactive defense and informed decision-making.", skills: ["Intelligence Analysis", "OSINT", "Threat Modeling", "Reporting"], tools: ["MISP", "ThreatConnect", "Recorded Future", "Maltego"], certs: ["GCTI", "CTIA", "FOR578", "Threat Intelligence Certification"] },
+  "Application Security Engineer": { desc: "Application Security Engineer secures software applications through code review, security testing, and secure development practices.", skills: ["Secure Coding", "Code Review", "SAST/DAST", "Threat Modeling"], tools: ["Checkmarx", "Veracode", "SonarQube", "Burp Suite"], certs: ["GWEB", "CSSLP", "CASE", "OSWE"] },
+  "Security Architect": { desc: "Security Architect designs comprehensive security solutions and frameworks that protect enterprise systems and align with business objectives.", skills: ["Security Architecture", "Enterprise Design", "Risk Management", "Standards"], tools: ["TOGAF", "SABSA", "Cloud Security Tools", "Modeling Tools"], certs: ["CISSP-ISSAP", "CCSP", "TOGAF", "SABSA Certified"] },
+  "Digital Forensics Analyst": { desc: "Digital Forensics Analyst investigates cybercrime and security incidents by collecting, preserving, and analyzing digital evidence.", skills: ["Forensic Analysis", "Evidence Handling", "Chain of Custody", "Legal Knowledge"], tools: ["EnCase", "FTK", "Autopsy", "Cellebrite"], certs: ["GCFE", "GCFA", "EnCE", "CCE"] },
+
+  // Cybersecurity Engineering
+  "Cloud Security Engineer": { desc: "Cloud Security Engineer secures cloud infrastructure and services, implementing security controls for AWS, Azure, and GCP environments.", skills: ["Cloud Architecture", "IAM", "Security Controls", "Compliance"], tools: ["AWS Security Hub", "Azure Defender", "GCP Security Command Center", "Terraform"], certs: ["AWS Security Specialty", "Azure Security Engineer", "CCSP", "GCP Professional Cloud Security"] },
+  "Network Security Engineer": { desc: "Network Security Engineer designs and implements network security controls including firewalls, VPNs, and intrusion prevention systems.", skills: ["Network Security", "Firewall Management", "VPN", "Network Architecture"], tools: ["Palo Alto", "Cisco ASA", "Fortinet", "Wireshark"], certs: ["CCNP Security", "PCNSE", "Fortinet NSE", "CCNA Security"] },
+  "DevSecOps Engineer": { desc: "DevSecOps Engineer integrates security into the software development lifecycle, automating security testing and ensuring secure CI/CD pipelines.", skills: ["CI/CD Security", "Infrastructure as Code", "Container Security", "Automation"], tools: ["Jenkins", "GitLab CI", "Snyk", "Aqua Security"], certs: ["DevSecOps Certification", "CKS", "AWS DevOps", "GitLab Certified"] },
+  "Security Automation Engineer": { desc: "Security Automation Engineer develops automated solutions for security operations, reducing manual effort and improving response times.", skills: ["Scripting", "SOAR", "API Integration", "Workflow Automation"], tools: ["Python", "Ansible", "Splunk SOAR", "PowerShell"], certs: ["GIAC GCSA", "Splunk SOAR Certified", "Python Certifications", "Automation Certifications"] },
+  "IAM Engineer": { desc: "IAM Engineer implements and manages identity and access management systems, ensuring secure authentication and authorization across the enterprise.", skills: ["Identity Protocols", "Directory Services", "SSO", "PAM"], tools: ["Okta", "Azure AD", "Ping Identity", "CyberArk"], certs: ["Okta Certified Professional", "Azure Identity", "CyberArk Defender", "ForgeRock Certified"] },
+  "SIEM Engineer": { desc: "SIEM Engineer deploys and manages Security Information and Event Management systems, creating detection rules and optimizing security monitoring.", skills: ["SIEM Administration", "Log Management", "Detection Engineering", "Correlation Rules"], tools: ["Splunk", "QRadar", "Sentinel", "Elastic SIEM"], certs: ["Splunk Certified Admin", "QRadar Analyst", "Azure Sentinel", "Elastic Certified"] },
+  "Detection Engineer": { desc: "Detection Engineer creates and maintains security detection rules, signatures, and analytics to identify threats and malicious activity.", skills: ["Detection Logic", "Threat Modeling", "SIGMA/YARA", "Data Analysis"], tools: ["Splunk", "Elastic", "SIGMA", "YARA"], certs: ["GCIA", "Detection Engineering Certification", "Splunk Certified", "Elastic Certified"] },
+  "Endpoint Engineer": { desc: "Endpoint Engineer manages endpoint security solutions including EDR, antivirus, and endpoint hardening across the organization.", skills: ["Endpoint Security", "EDR Management", "OS Hardening", "Troubleshooting"], tools: ["CrowdStrike", "Carbon Black", "Defender for Endpoint", "Tanium"], certs: ["CrowdStrike Certified", "Carbon Black Certified", "Microsoft SC-200", "Tanium Certified"] },
+  "Zero Trust Engineer": { desc: "Zero Trust Engineer implements zero trust architecture principles, ensuring continuous verification and least privilege access across all systems.", skills: ["Zero Trust Architecture", "Microsegmentation", "Identity Verification", "Network Security"], tools: ["Zscaler", "Palo Alto Prisma", "Cloudflare", "Illumio"], certs: ["Zero Trust Certification", "CCSP", "Zscaler Certified", "Palo Alto PCNSE"] },
+  "AppSec Engineer": { desc: "AppSec Engineer secures applications throughout the development lifecycle, performing security assessments and implementing secure coding practices.", skills: ["Application Security", "SAST/DAST", "Threat Modeling", "Secure SDLC"], tools: ["Checkmarx", "Fortify", "Burp Suite", "OWASP ZAP"], certs: ["GWEB", "CSSLP", "OSWE", "CASE"] },
+
+  // Networking
+  "Network Administrator": { desc: "Network Administrator manages and maintains computer networks, ensuring connectivity, performance, and security for all network users.", skills: ["Network Configuration", "Troubleshooting", "Monitoring", "Documentation"], tools: ["Cisco IOS", "SolarWinds", "Wireshark", "PRTG"], certs: ["CCNA", "CompTIA Network+", "Juniper JNCIA", "Network+ CE"] },
+  "Network Architect": { desc: "Network Architect designs enterprise network infrastructure, planning topology, capacity, and technology selection for optimal performance.", skills: ["Network Design", "Capacity Planning", "Technology Selection", "Documentation"], tools: ["Visio", "NetBrain", "Cisco DNA", "SD-WAN Platforms"], certs: ["CCDP", "CCNP Enterprise", "Juniper JNCIP", "CCIE"] },
+  "Wireless Network Engineer": { desc: "Wireless Network Engineer designs, implements, and maintains wireless network infrastructure including Wi-Fi, cellular, and IoT connectivity.", skills: ["Wireless Protocols", "RF Design", "Site Surveys", "Troubleshooting"], tools: ["Ekahau", "AirMagnet", "Cisco WLC", "Aruba Central"], certs: ["CWNA", "CWSP", "CWDP", "Cisco Wireless Specialist"] },
+  "Routing & Switching Engineer": { desc: "Routing & Switching Engineer configures and manages routers and switches, implementing network protocols and ensuring efficient traffic flow.", skills: ["Routing Protocols", "Switching", "Network Design", "Troubleshooting"], tools: ["Cisco Routers/Switches", "Juniper", "BGP/OSPF", "GNS3"], certs: ["CCNP Enterprise", "Juniper JNCIP", "CCIE R&S", "CompTIA Network+"] },
+  "Telecom Engineer": { desc: "Telecom Engineer designs and maintains telecommunications systems including voice, video, and data communication networks.", skills: ["Telecommunications", "VoIP", "Network Protocols", "System Integration"], tools: ["PBX Systems", "VoIP Platforms", "Telecom Analyzers", "SIP Trunking"], certs: ["Cisco Collaboration", "Avaya ACIS", "Telecommunications Certification", "VoIP Certification"] },
+  "VoIP Engineer": { desc: "VoIP Engineer implements and manages Voice over IP systems, ensuring high-quality voice communications across the enterprise.", skills: ["VoIP Protocols", "Call Center Systems", "QoS", "Troubleshooting"], tools: ["Cisco Unified CM", "Avaya", "Microsoft Teams Voice", "SIP Analyzers"], certs: ["CCNP Collaboration", "Avaya ACSS", "Microsoft Teams Voice", "3CX Certified"] },
+  "NOC Analyst": { desc: "NOC Analyst monitors network operations 24/7, responding to alerts, troubleshooting issues, and ensuring network availability and performance.", skills: ["Network Monitoring", "Incident Response", "Troubleshooting", "Documentation"], tools: ["SolarWinds", "Nagios", "PRTG", "ServiceNow"], certs: ["CCNA", "CompTIA Network+", "ITIL Foundation", "NOC Analyst Certification"] },
+  "SDN Engineer": { desc: "SDN Engineer implements software-defined networking solutions, automating network configuration and improving agility and efficiency.", skills: ["SDN Architecture", "Network Automation", "APIs", "Virtualization"], tools: ["Cisco ACI", "VMware NSX", "OpenFlow", "Ansible"], certs: ["Cisco ACI Certification", "VMware NSX", "SDN Certification", "Network Automation"] },
+
+  // Artificial Intelligence
+  "AI Engineer": { desc: "AI Engineer develops and deploys artificial intelligence systems, implementing machine learning models and AI solutions for production environments.", skills: ["Machine Learning", "Deep Learning", "Python", "Model Deployment"], tools: ["TensorFlow", "PyTorch", "Kubernetes", "MLflow"], certs: ["Google ML Engineer", "AWS ML Specialty", "Azure AI Engineer", "TensorFlow Developer"] },
+  "Machine Learning Engineer": { desc: "Machine Learning Engineer builds and optimizes ML models, creating data pipelines and deploying scalable machine learning solutions.", skills: ["ML Algorithms", "Feature Engineering", "Model Optimization", "Data Pipelines"], tools: ["Scikit-learn", "TensorFlow", "Spark MLlib", "Kubeflow"], certs: ["Google ML Engineer", "AWS ML Specialty", "Azure Data Scientist", "Databricks ML"] },
+  "NLP Engineer": { desc: "NLP Engineer develops natural language processing systems for text analysis, chatbots, translation, and other language-based AI applications.", skills: ["NLP", "Text Processing", "Language Models", "Deep Learning"], tools: ["Hugging Face", "spaCy", "NLTK", "GPT/BERT"], certs: ["NLP Specialization", "DeepLearning.AI NLP", "Google Cloud NLP", "Hugging Face Certified"] },
+  "Computer Vision Engineer": { desc: "Computer Vision Engineer develops image and video analysis systems using deep learning for object detection, recognition, and visual AI.", skills: ["Image Processing", "CNNs", "Object Detection", "Video Analysis"], tools: ["OpenCV", "TensorFlow", "PyTorch", "YOLO"], certs: ["Computer Vision Nanodegree", "TensorFlow Developer", "NVIDIA Deep Learning", "OpenCV AI Kit"] },
+  "Deep Learning Engineer": { desc: "Deep Learning Engineer designs and implements neural network architectures for complex AI tasks including vision, language, and reinforcement learning.", skills: ["Neural Networks", "GPU Programming", "Model Architecture", "Optimization"], tools: ["PyTorch", "TensorFlow", "CUDA", "Weights & Biases"], certs: ["Deep Learning Specialization", "NVIDIA DLI", "TensorFlow Professional", "Fast.ai Certificate"] },
+  "Robotics AI Engineer": { desc: "Robotics AI Engineer develops AI systems for robots, implementing perception, planning, and control algorithms for autonomous systems.", skills: ["Robotics", "Computer Vision", "Motion Planning", "ROS"], tools: ["ROS", "Gazebo", "PyTorch", "OpenCV"], certs: ["ROS Certification", "NVIDIA Jetson", "Robotics Specialization", "AI for Robotics"] },
+  "Generative AI Engineer": { desc: "Generative AI Engineer builds applications using large language models and generative AI technologies for content creation and intelligent assistants.", skills: ["LLMs", "Prompt Engineering", "Fine-tuning", "RAG Systems"], tools: ["OpenAI API", "LangChain", "Hugging Face", "Vector Databases"], certs: ["DeepLearning.AI GenAI", "Google Generative AI", "LangChain Certified", "OpenAI Certified"] },
+  "MLOps Engineer": { desc: "MLOps Engineer builds and maintains ML infrastructure, automating model training, deployment, and monitoring in production environments.", skills: ["ML Pipelines", "Model Deployment", "Monitoring", "Infrastructure"], tools: ["MLflow", "Kubeflow", "Airflow", "Docker/Kubernetes"], certs: ["Google MLOps", "AWS ML Specialty", "Databricks MLOps", "MLOps Certification"] },
+  "AI Researcher": { desc: "AI Researcher conducts original research in artificial intelligence, developing new algorithms and publishing findings to advance the field.", skills: ["Research Methods", "Mathematics", "Algorithm Design", "Academic Writing"], tools: ["Python", "PyTorch", "LaTeX", "Research Libraries"], certs: ["Ph.D. in AI/ML", "Research Publications", "Conference Papers", "Google Research Award"] },
+
+  // Software Engineering
+  "Software Developer": { desc: "Software Developer designs, codes, and maintains software applications, working across the development lifecycle to deliver quality solutions.", skills: ["Programming", "Software Design", "Testing", "Version Control"], tools: ["VS Code", "Git", "Docker", "CI/CD Tools"], certs: ["AWS Developer", "Microsoft Certified Developer", "Oracle Java Certified", "Meta Frontend/Backend"] },
+  "Full Stack Developer": { desc: "Full Stack Developer builds complete web applications, working on both frontend user interfaces and backend server-side systems.", skills: ["Frontend Development", "Backend Development", "Databases", "APIs"], tools: ["React/Vue/Angular", "Node.js", "PostgreSQL", "AWS/Azure"], certs: ["AWS Developer", "Meta Full Stack", "freeCodeCamp Certified", "Full Stack Open"] },
+  "Frontend Developer": { desc: "Frontend Developer creates user interfaces and experiences, implementing responsive designs and interactive web applications.", skills: ["HTML/CSS/JavaScript", "React/Vue/Angular", "Responsive Design", "Accessibility"], tools: ["VS Code", "Chrome DevTools", "Figma", "Webpack"], certs: ["Meta Frontend Developer", "freeCodeCamp Certified", "Google UX Design", "W3C Certified"] },
+  "Backend Developer": { desc: "Backend Developer builds server-side applications, APIs, and database systems that power web and mobile applications.", skills: ["Server-side Languages", "APIs", "Databases", "Security"], tools: ["Node.js/Python/Java", "PostgreSQL/MongoDB", "Docker", "AWS"], certs: ["AWS Developer", "Meta Backend Developer", "Oracle Java Certified", "MongoDB Certified"] },
+  "Mobile App Developer": { desc: "Mobile App Developer creates applications for iOS and Android platforms using native or cross-platform development frameworks.", skills: ["iOS/Android Development", "Cross-platform", "UI/UX", "API Integration"], tools: ["Swift/Kotlin", "React Native", "Flutter", "Xcode/Android Studio"], certs: ["Google Associate Android", "Apple Certified", "Meta Mobile Developer", "Flutter Certified"] },
+  "Web Developer": { desc: "Web Developer builds and maintains websites and web applications, ensuring functionality, performance, and user experience.", skills: ["HTML/CSS/JavaScript", "CMS", "SEO", "Performance"], tools: ["WordPress", "Shopify", "Chrome DevTools", "Git"], certs: ["W3C Certified", "Google Web Developer", "freeCodeCamp Certified", "Webflow Expert"] },
+  "Game Developer": { desc: "Game Developer creates video games for various platforms, implementing gameplay mechanics, graphics, and game systems.", skills: ["Game Engines", "C++/C#", "3D Graphics", "Physics"], tools: ["Unity", "Unreal Engine", "Blender", "Visual Studio"], certs: ["Unity Certified Developer", "Unreal Certified", "Game Development Specialization", "C++ Certified"] },
+  "Software Architect": { desc: "Software Architect designs high-level software structure, making technology decisions and ensuring systems meet quality attributes.", skills: ["System Design", "Architecture Patterns", "Technology Selection", "Documentation"], tools: ["UML Tools", "Cloud Platforms", "Modeling Tools", "Documentation"], certs: ["TOGAF", "AWS Solutions Architect", "Azure Architect", "iSAQB Certified"] },
+  "Test Automation Engineer": { desc: "Test Automation Engineer develops automated testing frameworks and scripts to ensure software quality and accelerate delivery.", skills: ["Test Automation", "Programming", "CI/CD", "Test Strategy"], tools: ["Selenium", "Cypress", "Jest", "Jenkins"], certs: ["ISTQB Test Automation", "Selenium Certified", "Cypress Certified", "AWS DevOps"] },
+  "DevOps Engineer": { desc: "DevOps Engineer bridges development and operations, implementing CI/CD pipelines and infrastructure automation for continuous delivery.", skills: ["CI/CD", "Infrastructure as Code", "Containerization", "Monitoring"], tools: ["Docker", "Kubernetes", "Jenkins", "Terraform"], certs: ["CKA", "AWS DevOps", "Azure DevOps", "Docker Certified"] },
+  "Release Engineer": { desc: "Release Engineer manages software release processes, coordinating deployments and ensuring smooth transitions from development to production.", skills: ["Release Management", "CI/CD", "Version Control", "Automation"], tools: ["Jenkins", "GitLab CI", "Octopus Deploy", "Jira"], certs: ["DevOps Certification", "AWS DevOps", "Release Management Certification", "ITIL"] },
+  "Technical Lead": { desc: "Technical Lead guides development teams technically, making architectural decisions, mentoring developers, and ensuring code quality.", skills: ["Technical Leadership", "Code Review", "Mentoring", "Architecture"], tools: ["Development Tools", "Code Review Tools", "Project Management", "Documentation"], certs: ["AWS Solutions Architect", "Technical Leadership Certifications", "Relevant Tech Certifications"] },
+  "Engineering Manager": { desc: "Engineering Manager leads software engineering teams, balancing technical decisions with people management and project delivery.", skills: ["People Management", "Project Management", "Technical Strategy", "Hiring"], tools: ["Jira", "GitHub", "1:1 Tools", "HR Systems"], certs: ["PMP", "PSM", "Engineering Management Certificate", "Leadership Certifications"] },
+
+  // Data & Cloud Computing
+  "Cloud Engineer": { desc: "Cloud Engineer designs, implements, and manages cloud infrastructure on AWS, Azure, or GCP platforms.", skills: ["Cloud Architecture", "Infrastructure as Code", "Networking", "Security"], tools: ["AWS", "Azure", "GCP", "Terraform"], certs: ["AWS Solutions Architect", "Azure Administrator", "GCP Cloud Engineer", "CKA"] },
+  "Cloud Architect": { desc: "Cloud Architect designs comprehensive cloud solutions, defining architecture patterns and best practices for enterprise cloud adoption.", skills: ["Cloud Strategy", "Architecture Design", "Migration Planning", "Cost Optimization"], tools: ["AWS Well-Architected", "Azure Architecture Center", "Cloud Design Tools", "Cost Management"], certs: ["AWS Solutions Architect Professional", "Azure Solutions Architect", "GCP Cloud Architect", "CCSP"] },
+  "Data Engineer": { desc: "Data Engineer builds and maintains data pipelines, ETL processes, and data infrastructure for analytics and machine learning.", skills: ["Data Pipelines", "ETL", "SQL", "Big Data"], tools: ["Apache Spark", "Airflow", "Snowflake", "dbt"], certs: ["Databricks Data Engineer", "AWS Data Analytics", "Google Data Engineer", "Snowflake Certified"] },
+  "Data Scientist": { desc: "Data Scientist analyzes complex datasets using statistical methods and machine learning to extract insights and build predictive models.", skills: ["Statistics", "Machine Learning", "Python/R", "Data Visualization"], tools: ["Python", "Jupyter", "TensorFlow", "Tableau"], certs: ["IBM Data Science", "Google Data Analytics", "AWS ML Specialty", "Microsoft Data Scientist"] },
+  "Data Analyst": { desc: "Data Analyst collects, processes, and analyzes data to support business decisions through reports, dashboards, and insights.", skills: ["SQL", "Data Visualization", "Statistics", "Business Analysis"], tools: ["SQL", "Tableau", "Power BI", "Excel"], certs: ["Google Data Analytics", "Tableau Desktop Specialist", "Microsoft Power BI", "IBM Data Analyst"] },
+  "Big Data Engineer": { desc: "Big Data Engineer designs and manages large-scale data processing systems using distributed computing technologies.", skills: ["Distributed Systems", "Hadoop Ecosystem", "Streaming", "Data Lakes"], tools: ["Hadoop", "Spark", "Kafka", "Hive"], certs: ["Cloudera Data Engineer", "Databricks Spark", "AWS Big Data", "Google Data Engineer"] },
+  "BI Analyst": { desc: "BI Analyst creates business intelligence solutions, developing reports and dashboards that drive data-informed decision making.", skills: ["Business Intelligence", "Data Modeling", "Reporting", "Visualization"], tools: ["Power BI", "Tableau", "Looker", "SQL"], certs: ["Microsoft Power BI", "Tableau Certified", "Looker Certified", "CBIP"] },
+  "Platform Engineer": { desc: "Platform Engineer builds and maintains internal developer platforms, improving developer productivity and system reliability.", skills: ["Platform Development", "Kubernetes", "Automation", "Developer Experience"], tools: ["Kubernetes", "Backstage", "Terraform", "ArgoCD"], certs: ["CKA", "CKAD", "AWS DevOps", "Platform Engineering Certification"] },
+  "Site Reliability Engineer": { desc: "Site Reliability Engineer ensures system reliability and performance through automation, monitoring, and incident response.", skills: ["SRE Practices", "Monitoring", "Incident Management", "Automation"], tools: ["Prometheus", "Grafana", "PagerDuty", "Terraform"], certs: ["Google SRE Certificate", "CKA", "AWS DevOps", "SRE Certification"] },
+  "Infrastructure Engineer": { desc: "Infrastructure Engineer designs and maintains IT infrastructure including servers, storage, and networking components.", skills: ["Infrastructure Design", "Virtualization", "Storage", "Automation"], tools: ["VMware", "NetApp", "Ansible", "Terraform"], certs: ["VCP-DCV", "AWS SysOps", "MCSE", "Storage Certifications"] },
+  "Solutions Architect": { desc: "Solutions Architect designs technical solutions that address business requirements, working with stakeholders to define system architecture.", skills: ["Solution Design", "Technical Leadership", "Business Analysis", "Integration"], tools: ["Architecture Tools", "Cloud Platforms", "Diagramming", "Documentation"], certs: ["AWS Solutions Architect", "Azure Solutions Architect", "TOGAF", "Salesforce Architect"] },
+
+  // HCI & Design
+  "UX Designer": { desc: "UX Designer creates user-centered experiences through research, prototyping, and design to ensure products are intuitive and enjoyable.", skills: ["User Research", "Wireframing", "Prototyping", "Usability Testing"], tools: ["Figma", "Adobe XD", "Sketch", "Maze"], certs: ["Google UX Design", "NN/g UX Certification", "IxDF Certified", "HFI CUA"] },
+  "UI Designer": { desc: "UI Designer creates visual designs for digital interfaces, defining colors, typography, and visual elements for consistent user experiences.", skills: ["Visual Design", "Typography", "Color Theory", "Design Systems"], tools: ["Figma", "Adobe Creative Suite", "Sketch", "Principle"], certs: ["Google UX Design", "Adobe Certified", "UI Design Certification", "Interaction Design"] },
+  "Product Designer": { desc: "Product Designer combines UX and UI design to create complete product experiences from concept to implementation.", skills: ["End-to-end Design", "Product Thinking", "Prototyping", "User Research"], tools: ["Figma", "Framer", "Notion", "Analytics Tools"], certs: ["Google UX Design", "Product Design Certification", "Design Leadership", "Figma Certified"] },
+  "Interaction Designer": { desc: "Interaction Designer defines how users interact with products, designing animations, transitions, and interactive behaviors.", skills: ["Interaction Patterns", "Motion Design", "Prototyping", "User Flows"], tools: ["Principle", "After Effects", "Framer", "ProtoPie"], certs: ["IxDF Certified", "Motion Design Certification", "Interaction Design Specialization"] },
+  "UX Researcher": { desc: "UX Researcher conducts user research to understand behaviors, needs, and motivations that inform product design decisions.", skills: ["Research Methods", "User Interviews", "Data Analysis", "Presentation"], tools: ["UserTesting", "Dovetail", "Maze", "Optimal Workshop"], certs: ["Google UX Design", "NN/g Research Certification", "UXRA Certified", "Mixed Methods Research"] },
+  "UX Writer": { desc: "UX Writer creates user interface copy that guides users, ensuring clear and consistent communication throughout the product.", skills: ["Content Strategy", "Microcopy", "Voice & Tone", "Information Architecture"], tools: ["Figma", "Content Style Guides", "A/B Testing Tools", "Documentation"], certs: ["UX Writing Certification", "Google UX Design", "Content Design Certification"] },
+  "Design System Designer": { desc: "Design System Designer creates and maintains design systems, ensuring consistency and efficiency across product design and development.", skills: ["Design Systems", "Component Design", "Documentation", "Collaboration"], tools: ["Figma", "Storybook", "Zeroheight", "Design Tokens"], certs: ["Design System Certification", "Figma Certified", "Component Design Specialization"] },
+  "Accessibility Specialist": { desc: "Accessibility Specialist ensures digital products are usable by people with disabilities, implementing WCAG guidelines and best practices.", skills: ["WCAG", "Assistive Technologies", "Accessibility Testing", "Inclusive Design"], tools: ["WAVE", "axe DevTools", "Screen Readers", "Color Contrast Tools"], certs: ["IAAP CPACC", "IAAP WAS", "DHS Trusted Tester", "Accessibility Certification"] },
+
+  // Emerging Tech
+  "Blockchain Developer": { desc: "Blockchain Developer creates decentralized applications and smart contracts on blockchain platforms like Ethereum and Solana.", skills: ["Smart Contracts", "Solidity", "Web3", "Cryptography"], tools: ["Ethereum", "Hardhat", "Web3.js", "Metamask"], certs: ["Blockchain Council Certified", "ConsenSys Certified", "Hyperledger Certified", "Web3 Developer Certification"] },
+  "IoT Engineer": { desc: "IoT Engineer develops Internet of Things solutions, connecting devices and creating systems for data collection and automation.", skills: ["Embedded Systems", "Networking", "Cloud IoT", "Sensors"], tools: ["Arduino", "Raspberry Pi", "AWS IoT", "MQTT"], certs: ["AWS IoT Specialty", "Azure IoT Developer", "Cisco IoT", "IoT Certification"] },
+  "AR/VR Developer": { desc: "AR/VR Developer creates immersive augmented and virtual reality experiences for gaming, training, and enterprise applications.", skills: ["3D Development", "Unity/Unreal", "Spatial Computing", "User Experience"], tools: ["Unity", "Unreal Engine", "ARKit/ARCore", "Meta Quest SDK"], certs: ["Unity XR Developer", "Meta XR Certification", "Unreal VR Certified", "XR Development Specialization"] },
+  "Robotics Engineer": { desc: "Robotics Engineer designs and develops robotic systems, integrating mechanical, electrical, and software components.", skills: ["Robotics", "Control Systems", "Mechanical Design", "Programming"], tools: ["ROS", "CAD Software", "PLCs", "Simulation Tools"], certs: ["ROS Certification", "ABB Robotics", "FANUC Certified", "Robotics Specialization"] },
+  "Edge Computing Engineer": { desc: "Edge Computing Engineer develops systems that process data at the network edge, reducing latency and enabling real-time applications.", skills: ["Edge Architecture", "IoT", "Distributed Computing", "Networking"], tools: ["AWS Wavelength", "Azure Edge", "Kubernetes", "Edge Devices"], certs: ["AWS IoT", "Azure IoT Edge", "Edge Computing Certification", "Kubernetes CKA"] },
+
+  // Tech Management
+  "Product Manager": { desc: "Product Manager leads product strategy and development, defining vision, prioritizing features, and driving product success.", skills: ["Product Strategy", "Roadmapping", "Stakeholder Management", "Analytics"], tools: ["Jira", "Aha!", "Amplitude", "Figma"], certs: ["Product School PM", "AIPMM CPM", "Pragmatic Institute", "Google PM Certificate"] },
+  "Scrum Master": { desc: "Scrum Master facilitates agile processes, removes impediments, and coaches teams to improve delivery and collaboration.", skills: ["Scrum Framework", "Facilitation", "Coaching", "Conflict Resolution"], tools: ["Jira", "Miro", "Confluence", "Retrospective Tools"], certs: ["CSM", "PSM I/II", "SAFe Scrum Master", "A-CSM"] },
+  "Technical Program Manager": { desc: "Technical Program Manager coordinates complex technical programs, managing dependencies and driving cross-team execution.", skills: ["Program Management", "Technical Understanding", "Stakeholder Management", "Risk Management"], tools: ["Jira", "Microsoft Project", "Confluence", "Gantt Charts"], certs: ["PgMP", "PMP", "SAFe Program Consultant", "Technical PM Certification"] },
+  "CTO": { desc: "Chief Technology Officer provides executive leadership for technology strategy, innovation, and engineering organization.", skills: ["Technology Strategy", "Executive Leadership", "Innovation", "Team Building"], tools: ["Strategic Planning Tools", "OKR Platforms", "Analytics", "Board Reporting"], certs: ["Executive Education", "CTO Certification", "Board Certifications", "Technical Leadership Programs"] },
+  "VP of Engineering": { desc: "VP of Engineering leads engineering organizations, setting technical direction and building high-performing engineering teams.", skills: ["Engineering Leadership", "Organizational Design", "Technical Strategy", "Hiring"], tools: ["Engineering Metrics", "HRIS", "Project Tools", "Communication Platforms"], certs: ["Engineering Leadership Programs", "Executive Certifications", "Management Training"] }
+};
+
+// Add default for roles without specific details
+function getRoleDetails(role) {
+  return roleDetails[role] || {
+    desc: `${role} is a specialized technology role focused on solving technical and business problems.`,
+    skills: ["Technical Skills", "Communication", "Problem Solving", "Collaboration"],
+    tools: ["Industry Platforms", "Automation Tools", "Cloud Services", "Development Tools"],
+    certs: ["CompTIA A+", "Industry Certification", "Vendor Certification", "Professional Certificate"]
+  };
+}
+
+// Canvas setup
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+const wrap = document.getElementById('wrap');
+const rolesPanel = document.getElementById('rolesPanel');
+const panelTitle = document.getElementById('panelTitle');
+const panelCount = document.getElementById('panelCount');
+const rolesList = document.getElementById('rolesList');
+const panelClose = document.getElementById('panelClose');
+const roleModal = document.getElementById('roleModal');
+const modalOverlay = document.getElementById('modalOverlay');
+const modalTitle = document.getElementById('modalTitle');
+const modalCategory = document.getElementById('modalCategory');
+const modalContent = document.getElementById('modalContent');
+const modalClose = document.getElementById('modalClose');
+const zoomIn = document.getElementById('zoomIn');
+const zoomOut = document.getElementById('zoomOut');
+const zoomLevel = document.getElementById('zoomLevel');
+
+let W, H, cx, cy, R1, R2, nodeR;
+let activeIdx = -1;
+let activeRole = null;
+let zoom = 1;
+let targetCx = 0;
+let currentCx = 0;
+let isAnimating = false;
+let time = 0;
+
+function loop() {
+  time += 0.003;
+  
+  if (isAnimating) {
+    currentCx += (targetCx - currentCx) * 0.15;
+    cx = currentCx;
+    
+    if (Math.abs(targetCx - currentCx) < 0.5) {
+      cx = targetCx;
+      currentCx = targetCx;
+      isAnimating = false;
+    }
+  }
+  
+  if (W && H) {
+    draw();
+  }
+  requestAnimationFrame(loop);
+}
+
+function resize(smooth = false) {
+  const dpr = window.devicePixelRatio || 1;
+  const container = wrap.parentElement;
+  W = container.clientWidth;
+  H = container.clientHeight;
+  
+  canvas.width = W * dpr;
+  canvas.height = H * dpr;
+  canvas.style.width = W + 'px';
+  canvas.style.height = H + 'px';
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  
+  // Center offset for panel
+  targetCx = W / 2;
+  cy = H / 2;
+  
+  // Responsive sizing
+  const minDim = Math.min(W, H);
+  R1 = minDim * 0.132 * zoom;
+  R2 = minDim * 0.418 * zoom;
+  nodeR = minDim * 0.075 * zoom;
+  
+  if (!smooth || !currentCx) {
+    currentCx = targetCx;
+    cx = currentCx;
+  } else {
+    isAnimating = true;
+  }
+}
+
+function nodeAngle(i) {
+  return (i / fields.length) * Math.PI * 2 - Math.PI / 2;
+}
+
+function nodePos(i) {
+  const a = nodeAngle(i);
+  return { x: cx + Math.cos(a) * R2, y: cy + Math.sin(a) * R2 };
+}
+
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+  
+  // Draw central hub glow
+  const gradient = ctx.createRadialGradient(cx, cy, 0, cx, cy, R1 * 1.5);
+  gradient.addColorStop(0, 'rgba(0, 212, 255, 0.15)');
+  gradient.addColorStop(1, 'transparent');
+  ctx.fillStyle = gradient;
+  ctx.fillRect(cx - R1 * 2, cy - R1 * 2, R1 * 4, R1 * 4);
+  
+  // Draw central hub
+  ctx.beginPath();
+  ctx.arc(cx, cy, R1, 0, Math.PI * 2);
+  ctx.fillStyle = '#12121a';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(0, 212, 255, 0.5)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // Draw connecting lines
+  fields.forEach((f, i) => {
+    const p = nodePos(i);
+    const isActive = i === activeIdx;
+    
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(p.x, p.y);
+    ctx.strokeStyle = isActive ? f.dark : 'rgba(255, 255, 255, 0.06)';
+    ctx.lineWidth = isActive ? 2 : 1;
+    ctx.stroke();
+  });
+  
+  // Draw tiny center dot
+  ctx.beginPath();
+  ctx.arc(cx, cy, 2 * zoom, 0, Math.PI * 2);
+  ctx.fillStyle = '#e8eaf0';
+  ctx.fill();
+  
+  // Draw particles moving outward along lines
+  fields.forEach((f, i) => {
+    const angle = nodeAngle(i);
+    // Smooth progress from 0 to 1 (speedily)
+    const progress = (time * 3) % 1;
+    
+    // Position moves from center (0) to R2 (outer nodes)
+    const currentR = progress * R2;
+    const dotX = cx + Math.cos(angle) * currentR;
+    const dotY = cy + Math.sin(angle) * currentR;
+    
+    // Fade in at the start and fade out at the end
+    let opacity = 1;
+    if (progress < 0.1) opacity = progress / 0.1;
+    if (progress > 0.9) opacity = (1 - progress) / 0.1;
+    
+    ctx.beginPath();
+    ctx.arc(dotX, dotY, 3.5 * zoom, 0, Math.PI * 2);
+    ctx.fillStyle = f.dark;
+    ctx.globalAlpha = opacity;
+    ctx.fill();
+    ctx.globalAlpha = 1.0;
+  });
+
+  // Central text
+  ctx.fillStyle = '#ff9500';
+  ctx.font = `bold ${16 * zoom}px Inter, sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('TECH', cx, cy - 14 * zoom);
+  
+  ctx.font = `bold ${14 * zoom}px Inter, sans-serif`;
+  ctx.fillText('HUB', cx, cy + 14 * zoom);
+  
+  // Draw category nodes
+  fields.forEach((f, i) => {
+    const p = nodePos(i);
+    const isActive = i === activeIdx;
+    
+    // Glow effect for active
+    if (isActive) {
+      const glow = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, nodeR * 1.8);
+      glow.addColorStop(0, f.dark + '40');
+      glow.addColorStop(1, 'transparent');
+      ctx.fillStyle = glow;
+      ctx.fillRect(p.x - nodeR * 2, p.y - nodeR * 2, nodeR * 4, nodeR * 4);
+    }
+    
+    // Node circle
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, nodeR, 0, Math.PI * 2);
+    ctx.fillStyle = isActive ? f.dark : '#1a1a24';
+    ctx.fill();
+    ctx.strokeStyle = f.dark;
+    ctx.lineWidth = isActive ? 2.5 : 1.5;
+    ctx.stroke();
+    
+    // Node text
+    const lines = f.label.split('\n');
+    const lineH = 14 * zoom;
+    const totalH = (lines.length - 1) * lineH;
+    
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    
+    lines.forEach((ln, li) => {
+      ctx.font = `500 ${11 * zoom}px Inter, sans-serif`;
+      ctx.fillStyle = isActive ? '#ffffff' : f.dark;
+      ctx.fillText(ln, p.x, p.y - totalH / 2 + li * lineH - 4 * zoom);
+    });
+    
+    // Role count
+    ctx.font = `400 ${10 * zoom}px Inter, sans-serif`;
+    ctx.fillStyle = isActive ? 'rgba(255,255,255,0.8)' : '#8b8fa3';
+    ctx.fillText(f.roles.length + ' roles', p.x, p.y + totalH / 2 + 10 * zoom);
+  });
+}
+
+function hitTest(mx, my) {
+  for (let i = 0; i < fields.length; i++) {
+    const p = nodePos(i);
+    const dx = mx - p.x, dy = my - p.y;
+    if (dx * dx + dy * dy <= nodeR * nodeR * 1.3) return i;
+  }
+  return -1;
+}
+
+function showRolesPanel(idx) {
+  const f = fields[idx];
+  panelTitle.textContent = f.label.replace('\n', ' ');
+  panelTitle.style.color = f.dark;
+  panelCount.textContent = f.roles.length + ' roles';
+  
+  rolesList.innerHTML = f.roles.map((role, ri) => `
+    <div class="role-item" data-role="${role}" data-field="${idx}">
+      <span class="role-dot" style="background: ${f.dark}"></span>
+      <div class="role-info">
+        <div class="role-name">${role}</div>
+        <div class="role-desc">${getRoleDetails(role).desc.substring(0, 50)}...</div>
+      </div>
+      <svg class="role-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="9,18 15,12 9,6"/>
+      </svg>
+    </div>
+  `).join('');
+  
+  rolesPanel.classList.add('visible');
+  resize(true);
+}
+
+function hideRolesPanel() {
+  rolesPanel.classList.remove('visible');
+  activeIdx = -1;
+  resize(true);
+}
+
+function showRoleModal(role, fieldIdx) {
+  const data = getRoleDetails(role);
+  const f = fields[fieldIdx];
+  
+  modalTitle.textContent = role;
+  modalCategory.textContent = f.label.replace('\n', ' ');
+  modalCategory.style.color = f.dark;
+  
+  modalContent.innerHTML = `
+    <div class="modal-section">
+      <div class="section-label">Overview</div>
+      <p class="section-text">${data.desc}</p>
+    </div>
+    <div class="modal-section">
+      <div class="section-label">Key Responsibilities</div>
+      <ul class="section-text" style="padding-left: 16px;">
+        <li>Develop and implement solutions in the ${f.label.replace('\n', ' ')} domain</li>
+        <li>Collaborate with cross-functional teams</li>
+        <li>Stay updated with industry best practices</li>
+        <li>Document processes and share knowledge</li>
+      </ul>
+    </div>
+    <div class="modal-section">
+      <div class="section-label">Skills Needed</div>
+      <div class="tags">
+        ${data.skills.map(s => `<span class="tag">${s}</span>`).join('')}
+      </div>
+    </div>
+    <div class="modal-section">
+      <div class="section-label">Tools / Technologies</div>
+      <div class="tags">
+        ${data.tools.map(t => `<span class="tag">${t}</span>`).join('')}
+      </div>
+    </div>
+    <div class="modal-section">
+      <div class="section-label">Recommended Certificates</div>
+      <div class="tags">
+        ${data.certs.map(c => `<span class="tag" style="background: rgba(0, 212, 255, 0.15); border-color: rgba(0, 212, 255, 0.3);">${c}</span>`).join('')}
+      </div>
+    </div>
+  `;
+  
+  modalOverlay.classList.add('visible');
+  roleModal.classList.add('visible');
+}
+
+function hideRoleModal() {
+  modalOverlay.classList.remove('visible');
+  roleModal.classList.remove('visible');
+}
+
+// Event listeners
+canvas.addEventListener('mousemove', e => {
+  const rect = canvas.getBoundingClientRect();
+  const mx = e.clientX - rect.left;
+  const my = e.clientY - rect.top;
+  const hit = hitTest(mx, my);
+  canvas.style.cursor = hit >= 0 ? 'pointer' : 'default';
+});
+
+canvas.addEventListener('click', e => {
+  const rect = canvas.getBoundingClientRect();
+  const mx = e.clientX - rect.left;
+  const my = e.clientY - rect.top;
+  const hit = hitTest(mx, my);
+  
+  if (hit >= 0) {
+    if (hit === activeIdx && rolesPanel.classList.contains('visible')) {
+      hideRolesPanel();
+    } else {
+      activeIdx = hit;
+      showRolesPanel(hit);
+    }
+  }
+});
+
+canvas.addEventListener('touchstart', e => {
+  e.preventDefault();
+  const rect = canvas.getBoundingClientRect();
+  const t = e.touches[0];
+  const mx = t.clientX - rect.left;
+  const my = t.clientY - rect.top;
+  const hit = hitTest(mx, my);
+  
+  if (hit >= 0) {
+    if (hit === activeIdx && rolesPanel.classList.contains('visible')) {
+      hideRolesPanel();
+    } else {
+      activeIdx = hit;
+      showRolesPanel(hit);
+    }
+  }
+}, { passive: false });
+
+rolesList.addEventListener('click', e => {
+  const item = e.target.closest('.role-item');
+  if (item) {
+    const role = item.dataset.role;
+    const fieldIdx = parseInt(item.dataset.field);
+    
+    document.querySelectorAll('.role-item').forEach(el => el.classList.remove('active'));
+    item.classList.add('active');
+    
+    showRoleModal(role, fieldIdx);
+  }
+});
+
+panelClose.addEventListener('click', hideRolesPanel);
+modalClose.addEventListener('click', hideRoleModal);
+modalOverlay.addEventListener('click', hideRoleModal);
+
+// Zoom controls
+zoomIn.addEventListener('click', () => {
+  if (zoom < 1.5) {
+    zoom += 0.1;
+    zoomLevel.textContent = Math.round(zoom * 100) + '%';
+    resize();
+  }
+});
+
+zoomOut.addEventListener('click', () => {
+  if (zoom > 0.7) {
+    zoom -= 0.1;
+    zoomLevel.textContent = Math.round(zoom * 100) + '%';
+    resize();
+  }
+});
+
+// Initialize
+window.addEventListener('resize', resize);
+resize();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
